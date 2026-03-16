@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhimani Trade | Architectural Surfaces</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,300&family=Montserrat:wght@200;300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1A1A1A;
+            --accent: #B4975A;
+            --bg-light: #FFFFFF;
+            --bg-off: #F9F9F7;
+            --text-muted: #666666;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        html { scroll-behavior: auto; }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.15s ease-out;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Glassmorphism Navigation */
+        .nav-blur {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .nav-link {
+            position: relative;
+            letter-spacing: 0.2em;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after, .active-link::after {
+            width: 100%;
+        }
+
+        /* Page Transitions */
+        .page-wrapper {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .page-wrapper.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Luxury Image Hover */
+        .reveal-container {
+            overflow: hidden;
+            position: relative;
+        }
+        .reveal-img {
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: scale(1.1);
+        }
+        .reveal-container:hover .reveal-img {
+            transform: scale(1);
+        }
+
+        .section-tag {
+            font-size: 0.6rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        /* Mobile Menu */
+        #mobile-menu {
+            transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1);
+            transform: translateY(-100%);
+        }
+        #mobile-menu.open { transform: translateY(0); }
+
+        .btn-luxury {
+            display: inline-block;
+            padding: 1.25rem 2.5rem;
+            border: 1px solid var(--primary);
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s ease;
+            background: transparent;
+            z-index: 1;
+            cursor: pointer;
+        }
+        .btn-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+        .btn-luxury:hover { color: white; }
+        .btn-luxury:hover::before { left: 0; }
+
+        /* Smooth reveal for content */
+        .content-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Parallax Style for specific sections */
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+        }
+
+        .dropdown-trigger{
+position:relative;
+}
+
+.dropdown-menu{
+position:absolute;
+top:120%;
+left:50%;
+transform:translateX(-50%) translateY(10px);
+background:white;
+padding:20px 0;
+width:200px;
+border:1px solid #eee;
+box-shadow:0 10px 30px rgba(0,0,0,0.05);
+opacity:0;
+visibility:hidden;
+transition:all .35s ease;
+}
+
+.dropdown-trigger:hover .dropdown-menu{
+opacity:1;
+visibility:visible;
+transform:translateX(-50%) translateY(0);
+}
+
+.dropdown-item{
+display:block;
+padding:10px 25px;
+font-size:13px;
+letter-spacing:1px;
+text-decoration:none;
+color:#111;
+transition:all .25s ease;
+}
+
+.dropdown-item:hover{
+background:#f8f8f8;
+}
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-[100] px-6 md:px-16 py-6 flex justify-between items-center nav-blur">
+        <div class="flex items-center gap-4 cursor-pointer" onclick="navigateTo('home')">
+            <div class="w-10 h-10 border border-black flex items-center justify-center font-serif text-xl italic">B</div>
+            <div class="flex flex-col">
+                <span class="text-sm font-bold tracking-[0.3em] leading-none">BHIMANI</span>
+                <span class="text-[0.6rem] tracking-[0.5em] text-accent font-light">TRADE</span>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center space-x-12">
+    <a href="javascript:void(0)" onclick="navigateTo('home')" class="nav-link active-link" id="link-home">HOME</a>
+    <a href="javascript:void(0)" onclick="navigateTo('about')" class="nav-link" id="link-about">ABOUT US</a>
+
+    <div class="dropdown-trigger">
+        <a href="javascript:void(0)" class="nav-link" id="link-products">COLLECTIONS</a>
+
+        <div class="dropdown-menu">
+            <a href="javascript:void(0)" onclick="navigateTo('tiles')" class="dropdown-item">Tiles</a>
+            <a href="javascript:void(0)" onclick="navigateTo('sanitary')" class="dropdown-item">Sanitaryware</a>
+            <a href="javascript:void(0)" onclick="navigateTo('faucet')" class="dropdown-item">Faucet</a>
+            <a href="javascript:void(0)" onclick="navigateTo('adhesive')" class="dropdown-item">Adhesive</a>
+        </div>
+    </div>
+
+    <a href="javascript:void(0)" onclick="navigateTo('contact')" class="nav-link" id="link-contact">INQUIRY</a>
+</div>
+
+        <button class="md:hidden flex flex-col gap-1.5 z-[101]" onclick="toggleMenu()">
+            <div class="w-6 h-[1px] bg-black"></div>
+            <div class="w-4 h-[1px] bg-black self-end"></div>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-[90] flex flex-col items-center justify-center space-y-10">
+        <a href="javascript:void(0)" onclick="navigateTo('home'); toggleMenu()" class="text-4xl font-serif italic">Home</a>
+        <a href="javascript:void(0)" onclick="navigateTo('about'); toggleMenu()" class="text-4xl font-serif italic">About</a>
+       <a href="javascript:void(0)" onclick="navigateTo('tiles'); toggleMenu()" class="text-4xl font-serif italic">Collections</a>
+        <a href="javascript:void(0)" onclick="navigateTo('contact'); toggleMenu()" class="text-4xl font-serif italic text-accent">Contact</a>
+    </div>
+
+    <!-- PAGE: HOME -->
+    <main id="page-home" class="page-wrapper active pt-20">
+        <!-- Hero Section -->
+        <section class="min-h-screen relative flex items-center px-6 md:px-24">
+            <div class="grid md:grid-cols-2 w-full items-center gap-12 py-20">
+                <div class="z-10 content-fade-up">
+                    <span class="section-tag">Surfaces of Distinction</span>
+                    <h1 class="text-6xl md:text-[110px] leading-[0.9] font-light mb-10 italic">Timeless <br><span class="font-bold not-italic">Refinement.</span></h1>
+                    <p class="max-w-md text-sm text-text-muted leading-loose mb-12">Curating high-performance architectural porcelain slabs that redefine the boundaries of modern living spaces.</p>
+                    <div class="flex flex-wrap gap-8 items-center">
+                      <button onclick="navigateTo('tiles')" class="btn-luxury">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-[1px] bg-accent"></div>
+                            <span class="text-[0.6rem] tracking-widest uppercase">Est. 2004</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative hidden md:block">
+                    <div class="reveal-container h-[75vh] w-full">
+                        <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80&w=1200" class="reveal-img w-full h-full object-cover grayscale hover:grayscale-0" alt="Architecture">
+                    </div>
+                    <div class="absolute -bottom-10 -left-10 bg-white p-10 shadow-xl border border-gray-100 hidden lg:block">
+                        <p class="font-serif italic text-2xl">"The skin of architecture."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Highlight Grid -->
+        <section class="py-32 bg-bg-off px-6 md:px-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-24 gap-8">
+                    <div class="content-fade-up">
+                        <span class="section-tag">Current Series</span>
+                        <h2 class="text-5xl md:text-7xl">Material <br> Poetics.</h2>
+                    </div>
+                    <p class="max-w-xs text-xs text-text-muted uppercase tracking-widest leading-relaxed content-fade-up">A meticulous exploration of texture and light, captured in large-format porcelain.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-12">
+                    <div class="group cursor-pointer content-fade-up" onclick="navigateTo('products')">
+                        <div class="reveal-container aspect-[4/5] mb-8">
+                            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover" alt="Marble Slab">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">Calacatta Crema</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">1200x2400mm | Polished</p>
+                    </div>
+                    <div class="group cursor-pointer md:mt-24 content-fade-up" onclick="navigateTo('products')">
+                        <div class="reveal-container aspect-[4/5] mb-8">
+                            <img src="https://images.unsplash.com/photo-1600566753351-3d592882e917?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover" alt="Black Marble">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">Nero Marquina</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">800x1600mm | Silk Finish</p>
+                    </div>
+                    <div class="group cursor-pointer content-fade-up" onclick="navigateTo('products')">
+                        <div class="reveal-container aspect-[4/5] mb-8">
+                            <img src="https://images.unsplash.com/photo-1617104548325-9f67bccd5032?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover" alt="Travertine">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">Travertino Classico</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">1200x1200mm | Matte</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [NEW] Materiality Section: The Senses -->
+        <section class="py-40 bg-white px-6 md:px-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-24 items-center">
+                    <div class="order-2 lg:order-1 content-fade-up">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="reveal-container aspect-square">
+                                <img src="https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover brightness-75" alt="Texture Close up">
+                            </div>
+                            <div class="reveal-container aspect-square mt-12">
+                                <img src="https://images.unsplash.com/photo-1604147706480-116cebb71042?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale" alt="Stone Texture">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="order-1 lg:order-2 content-fade-up">
+                        <span class="section-tag">Beyond Aesthetics</span>
+                        <h2 class="text-5xl md:text-7xl mb-10 leading-tight">Tactile <br><span class="italic text-accent">Intelligence.</span></h2>
+                        <p class="text-text-muted text-sm leading-loose mb-8">Our surfaces are designed to be felt. By utilizing dual-glaze firing and diamond-brushed finishing, we achieve a haptic response that mimics natural stone while maintaining industrial durability.</p>
+                        <ul class="space-y-6">
+                            <li class="flex items-center gap-6 group">
+                                <span class="w-8 h-8 rounded-full border border-accent flex items-center justify-center text-[0.6rem] group-hover:bg-accent group-hover:text-white transition-all">01</span>
+                                <span class="text-[0.7rem] uppercase tracking-widest font-bold">Anti-Reflective Silk Finish</span>
+                            </li>
+                            <li class="flex items-center gap-6 group">
+                                <span class="w-8 h-8 rounded-full border border-accent flex items-center justify-center text-[0.6rem] group-hover:bg-accent group-hover:text-white transition-all">02</span>
+                                <span class="text-[0.7rem] uppercase tracking-widest font-bold">Synchronized Vein Sculpting</span>
+                            </li>
+                            <li class="flex items-center gap-6 group">
+                                <span class="w-8 h-8 rounded-full border border-accent flex items-center justify-center text-[0.6rem] group-hover:bg-accent group-hover:text-white transition-all">03</span>
+                                <span class="text-[0.7rem] uppercase tracking-widest font-bold">Thermal Shock Resistance</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Innovation Banner -->
+        <section class="py-40 px-6 overflow-hidden">
+            <div class="max-w-5xl mx-auto text-center">
+                <span class="section-tag mb-12 block content-fade-up">Technological Core</span>
+                <h3 class="text-4xl md:text-7xl font-serif mb-16 leading-tight content-fade-up">Advanced Italian S-D-S <br> <span class="italic text-accent">Sync-Depth Sensing</span> Technology.</h3>
+                <div class="grid md:grid-cols-3 gap-12 text-left">
+                    <div class="border-l border-gray-100 pl-8 content-fade-up">
+                        <span class="text-3xl font-serif italic text-accent">9H</span>
+                        <p class="text-[0.6rem] font-bold tracking-widest uppercase mt-2">Surface Hardness</p>
+                        <p class="text-xs text-text-muted mt-4">Unrivaled scratch resistance for high-traffic environments.</p>
+                    </div>
+                    <div class="border-l border-gray-100 pl-8 content-fade-up">
+                        <span class="text-3xl font-serif italic text-accent">0.05%</span>
+                        <p class="text-[0.6rem] font-bold tracking-widest uppercase mt-2">Water Absorption</p>
+                        <p class="text-xs text-text-muted mt-4">Non-porous surfaces ensuring total stain immunity.</p>
+                    </div>
+                    <div class="border-l border-gray-100 pl-8 content-fade-up">
+                        <span class="text-3xl font-serif italic text-accent">∞</span>
+                        <p class="text-[0.6rem] font-bold tracking-widest uppercase mt-2">Design Continuity</p>
+                        <p class="text-xs text-text-muted mt-4">Endless book-match patterns for seamless installation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [NEW] Visualizer Call to Action Section -->
+        <section class="py-32 bg-primary text-white px-6 md:px-24 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20 parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80&w=1600')"></div>
+            <div class="max-w-7xl mx-auto relative z-10 grid md:grid-cols-2 gap-20 items-center">
+                <div class="content-fade-up">
+                    <span class="text-accent text-[0.6rem] tracking-[0.5em] uppercase mb-6 block">The Digital Atelier</span>
+                    <h2 class="text-5xl md:text-7xl font-serif mb-10">Architectural <br><span class="italic">Visionary.</span></h2>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-12 max-w-md">Experience our collections in high-fidelity 3D environments. Our digital visualizer allows you to toggle lighting, joints, and finishes in real-time before making a specification.</p>
+                    <button class="px-10 py-5 border border-white text-[0.6rem] tracking-[0.3em] uppercase hover:bg-white hover:text-black transition-all">Launch Visualizer</button>
+                </div>
+                <div class="content-fade-up hidden md:block">
+                    <div class="reveal-container border border-white/10 p-4 bg-white/5 backdrop-blur-sm">
+                        <img src="https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-96 object-cover" alt="Modern Interior">
+                        <div class="mt-6 flex justify-between items-center text-[0.5rem] tracking-widest uppercase text-gray-400">
+                            <span>Project: Zenith Villa</span>
+                            <span>Finish: Statuario Silk</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGE: ABOUT US -->
+    <main id="page-about" class="page-wrapper pt-32">
+        <section class="px-6 md:px-24 mb-32">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-24 items-center">
+                    <div class="content-fade-up">
+                        <span class="section-tag">Philosophy</span>
+                        <h1 class="text-6xl md:text-8xl font-serif mb-12">Elevating the <br> <span class="italic text-accent">Mundane.</span></h1>
+                        <p class="text-lg leading-relaxed text-text-muted font-light mb-8">At Bhimani Trade, we believe that space is not just a volume, but a canvas. Since our inception in 2004, we have dedicated our journey to the mastery of surfaces.</p>
+                        <p class="text-sm leading-loose text-text-muted mb-12">Headquartered in India's ceramic heartland, Morbi, we combine local agility with international design sensibilities. Our collaborative process with Italian design studios ensures that every collection reflects the pinnacle of global trends.</p>
+                        
+                        <div class="grid grid-cols-2 gap-12 pt-12 border-t border-gray-100">
+                            <div>
+                                <h5 class="text-3xl font-serif italic">20+</h5>
+                                <p class="text-[0.5rem] tracking-[0.3em] font-bold uppercase mt-2">Years of Expertise</p>
+                            </div>
+                            <div>
+                                <h5 class="text-3xl font-serif italic">45+</h5>
+                                <p class="text-[0.5rem] tracking-[0.3em] font-bold uppercase mt-2">Global Destinations</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reveal-container h-[80vh] content-fade-up">
+                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200" class="reveal-img w-full h-full object-cover shadow-2xl" alt="Office space">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [NEW] Architectural Process Section -->
+        <section class="py-32 px-6 md:px-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-24 content-fade-up">
+                    <span class="section-tag">Our Method</span>
+                    <h2 class="text-5xl font-serif italic">From Earth to Architecture</h2>
+                </div>
+                <div class="grid md:grid-cols-4 gap-8">
+                    <div class="content-fade-up text-center px-4">
+                        <div class="text-accent text-5xl font-serif mb-6 italic">1</div>
+                        <h5 class="text-[0.7rem] font-bold uppercase tracking-widest mb-4">Pure Sourcing</h5>
+                        <p class="text-xs text-text-muted leading-relaxed">Selection of high-kaolin clays and pure minerals for a superior white body.</p>
+                    </div>
+                    <div class="content-fade-up text-center px-4 md:mt-12">
+                        <div class="text-accent text-5xl font-serif mb-6 italic">2</div>
+                        <h5 class="text-[0.7rem] font-bold uppercase tracking-widest mb-4">Continua+ Pressing</h5>
+                        <p class="text-xs text-text-muted leading-relaxed">System-pression technology eliminates internal tension in large slabs.</p>
+                    </div>
+                    <div class="content-fade-up text-center px-4">
+                        <div class="text-accent text-5xl font-serif mb-6 italic">3</div>
+                        <h5 class="text-[0.7rem] font-bold uppercase tracking-widest mb-4">Precision Kilning</h5>
+                        <p class="text-xs text-text-muted leading-relaxed">1250°C slow-fire cycle ensuring complete vitrification and hardness.</p>
+                    </div>
+                    <div class="content-fade-up text-center px-4 md:mt-12">
+                        <div class="text-accent text-5xl font-serif mb-6 italic">4</div>
+                        <h5 class="text-[0.7rem] font-bold uppercase tracking-widest mb-4">Robotic QC</h5>
+                        <p class="text-xs text-text-muted leading-relaxed">Laser-guided scanning for absolute flatness and color consistency.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Values Section -->
+        <section class="bg-bg-off py-32 px-6 md:px-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-24 content-fade-up">
+                    <h2 class="text-5xl font-serif italic">Our Core Values</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-16">
+                    <div class="p-12 bg-white border border-gray-100 hover:shadow-2xl transition-all duration-500 content-fade-up">
+                        <span class="text-accent text-3xl font-serif mb-6 block">01</span>
+                        <h4 class="text-xl font-bold tracking-widest uppercase mb-6">Integrity</h4>
+                        <p class="text-sm text-text-muted leading-relaxed">Transparency in manufacturing and export logistics is our non-negotiable standard.</p>
+                    </div>
+                    <div class="p-12 bg-white border border-gray-100 hover:shadow-2xl transition-all duration-500 content-fade-up">
+                        <span class="text-accent text-3xl font-serif mb-6 block">02</span>
+                        <h4 class="text-xl font-bold tracking-widest uppercase mb-6">Innovation</h4>
+                        <p class="text-sm text-text-muted leading-relaxed">Continuous investment in Italian machinery ensures our textures are world-class.</p>
+                    </div>
+                    <div class="p-12 bg-white border border-gray-100 hover:shadow-2xl transition-all duration-500 content-fade-up">
+                        <span class="text-accent text-3xl font-serif mb-6 block">03</span>
+                        <h4 class="text-xl font-bold tracking-widest uppercase mb-6">Symmetry</h4>
+                        <p class="text-sm text-text-muted leading-relaxed">Harmonizing human comfort with industrial precision in every tile we produce.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGE: PRODUCTS -->
+    <main id="page-products" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-24 flex flex-col md:flex-row justify-between items-end gap-12 border-b border-gray-100 pb-16">
+                <div class="content-fade-up">
+                    <span class="section-tag">Explore Portfolio</span>
+                    <h1 class="text-7xl font-serif">The <span class="italic text-accent">Collections.</span></h1>
+                </div>
+                <div class="content-fade-up">
+                    <button class="px-8 py-4 bg-primary text-white text-[0.6rem] tracking-[0.3em] uppercase hover:bg-black transition-colors">Download PDF Catalogue</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16">
+                <!-- Collection Items -->
+                <div class="group relative content-fade-up">
+                    <div class="reveal-container aspect-[3/4] mb-8">
+                        <img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Concrete Finish">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                            <span class="bg-white text-black px-6 py-3 text-[0.5rem] tracking-widest font-bold uppercase">Explore Series</span>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-serif italic">Industrial Concrete</h3>
+                    <p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">600x1200mm | R10 Grip</p>
+                </div>
+
+                <div class="group relative content-fade-up">
+                    <div class="reveal-container aspect-[3/4] mb-8">
+                        <img src="https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Marble Finish">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                            <span class="bg-white text-black px-6 py-3 text-[0.5rem] tracking-widest font-bold uppercase">Explore Series</span>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-serif italic">Statuario Gold</h3>
+                    <p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">1200x2400mm | Crystal Polish</p>
+                </div>
+
+                <div class="group relative content-fade-up">
+                    <div class="reveal-container aspect-[3/4] mb-8">
+                        <img src="https://images.unsplash.com/photo-1523413184749-80590a94d80d?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Timber Finish">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                            <span class="bg-white text-black px-6 py-3 text-[0.5rem] tracking-widest font-bold uppercase">Explore Series</span>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-serif italic">Nordic Timber</h3>
+                    <p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">200x1200mm | High Definition</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PAGE: TILES -->
+    <main id="page-tiles" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-24 content-fade-up">
+                <span class="section-tag">Collection 01</span>
+                <h1 class="text-7xl font-serif">Architectural <span class="italic text-accent">Tiles.</span></h1>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+
+
+<!-- TILE 1 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Marble Luxe',
+image:'https://images.unsplash.com/photo-1523413555809-0fb8a4a2c71c?auto=format&fit=crop&q=80&w=800',
+desc:'Premium marble look porcelain tile designed for luxurious interiors with elegant veining and durability.',
+type:'Porcelain Tile',
+color:'White with Grey Veins',
+size:'1200x2400 mm',
+finish:'Polished',
+features:[
+'Luxury marble appearance',
+'Scratch resistant',
+'Low water absorption',
+'Suitable for floors & walls',
+'Easy maintenance'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Grand Porcelain Slabs</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+1600x3200mm | Silk Finish
+</p>
+
+</div>
+
+
+<!-- TILE 2 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'External Pavers',
+image:'https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&q=80&w=800',
+desc:'Durable outdoor porcelain pavers engineered for terraces, gardens and architectural landscapes.',
+type:'Outdoor Porcelain',
+color:'Concrete Grey',
+size:'600x600 mm',
+finish:'R11 Grip',
+features:[
+'Anti slip surface',
+'Weather resistant',
+'Heavy load capacity',
+'UV resistant',
+'Perfect for outdoor use'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">External Pavers</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+600x600mm | Outdoor Grip
+</p>
+
+</div>
+
+</div>
+</main>
+
+    <!-- PAGE: SANITARY -->
+    <main id="page-sanitary" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-24 content-fade-up">
+                <span class="section-tag">Collection 02</span>
+                <h1 class="text-7xl font-serif">Bespoke <span class="italic text-accent">Sanitaryware.</span></h1>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+
+<!-- 1 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Wall Hung Toilet',
+image:'https://images.unsplash.com/photo-1604709177953-3a6c1c8f0c65?auto=format&fit=crop&q=80&w=800',
+desc:'Modern wall mounted toilet designed for luxury bathrooms with concealed flush tank and minimal aesthetic.',
+type:'Toilet',
+color:'White',
+size:'Standard',
+finish:'Gloss Ceramic',
+features:[
+'Space saving wall mount',
+'Soft close seat cover',
+'Concealed flush system',
+'Easy cleaning design',
+'Premium ceramic finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1604709177953-3a6c1c8f0c65?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Wall Hung WC</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Concealed | Rimless
+</p>
+</div>
+
+
+<!-- 2 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'One Piece Toilet',
+image:'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800',
+desc:'Elegant one piece toilet with powerful flushing system and seamless ceramic body.',
+type:'Toilet',
+color:'White',
+size:'Standard',
+finish:'Gloss Ceramic',
+features:[
+'Single body design',
+'Powerful flushing',
+'Water saving system',
+'Smooth ceramic finish',
+'Easy maintenance'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">One Piece Toilet</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Compact | Luxury
+</p>
+</div>
+
+
+<!-- 3 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Table Top Wash Basin',
+image:'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&q=80&w=800',
+desc:'Designer table top wash basin perfect for modern vanity counters.',
+type:'Wash Basin',
+color:'White',
+size:'450mm',
+finish:'Gloss Ceramic',
+features:[
+'Scratch resistant surface',
+'Modern vanity design',
+'Easy installation',
+'Premium ceramic material',
+'Smooth finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Table Top Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Vanity | Designer
+</p>
+</div>
+
+
+<!-- 4 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Pedestal Wash Basin',
+image:'https://images.unsplash.com/photo-1584622781867-74e8b4fbb38a?auto=format&fit=crop&q=80&w=800',
+desc:'Classic pedestal basin suitable for compact bathrooms.',
+type:'Wash Basin',
+color:'White',
+size:'550mm',
+finish:'Gloss Ceramic',
+features:[
+'Classic design',
+'Space efficient',
+'Strong ceramic build',
+'Easy maintenance',
+'Smooth glossy finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1584622781867-74e8b4fbb38a?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Pedestal Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Classic | Compact
+</p>
+</div>
+
+
+<!-- 5 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Under Counter Basin',
+image:'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&q=80&w=800',
+desc:'Under counter basin designed for seamless vanity integration.',
+type:'Wash Basin',
+color:'White',
+size:'480mm',
+finish:'Gloss Ceramic',
+features:[
+'Hidden installation',
+'Luxury bathroom look',
+'Easy cleaning',
+'Durable ceramic',
+'Scratch resistant'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Under Counter Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Hidden | Seamless
+</p>
+</div>
+
+
+<!-- 6 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Urinal Pot',
+image:'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80&w=800',
+desc:'Wall mounted urinal designed for commercial washrooms with water efficient flush.',
+type:'Urinal',
+color:'White',
+size:'Standard',
+finish:'Gloss Ceramic',
+features:[
+'Water saving flush',
+'Commercial grade',
+'Easy cleaning',
+'Durable ceramic',
+'Compact design'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Wall Urinal</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Commercial | Hygienic
+</p>
+</div>
+
+
+<!-- 7 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Counter Wash Basin',
+image:'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&q=80&w=800',
+desc:'Elegant counter wash basin designed for luxury bathroom interiors.',
+type:'Wash Basin',
+color:'White',
+size:'500mm',
+finish:'Gloss Ceramic',
+features:[
+'Modern counter design',
+'Premium ceramic',
+'Scratch resistant',
+'Easy cleaning',
+'Luxury finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Counter Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Luxury | Vanity
+</p>
+</div>
+
+
+<!-- 8 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Half Pedestal Basin',
+image:'https://images.unsplash.com/photo-1595514535215-8f4c3cb1c06f?auto=format&fit=crop&q=80&w=800',
+desc:'Wall mounted basin with half pedestal designed for modern bathrooms.',
+type:'Wash Basin',
+color:'White',
+size:'450mm',
+finish:'Gloss Ceramic',
+features:[
+'Space saving design',
+'Modern aesthetic',
+'Durable ceramic',
+'Easy installation',
+'Smooth finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1595514535215-8f4c3cb1c06f?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Half Pedestal Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Wall Mount | Compact
+</p>
+</div>
+
+
+<!-- 9 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Squatting Pan',
+image:'https://images.unsplash.com/photo-1584622781867-74e8b4fbb38a?auto=format&fit=crop&q=80&w=800',
+desc:'Traditional Indian squatting pan made from high quality ceramic material.',
+type:'Toilet',
+color:'White',
+size:'Standard',
+finish:'Ceramic',
+features:[
+'Anti skid footrests',
+'Durable ceramic',
+'Easy cleaning',
+'Water efficient',
+'Traditional design'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1584622781867-74e8b4fbb38a?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Squatting Pan</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Indian Style | Durable
+</p>
+</div>
+
+
+<!-- 10 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Designer Wash Basin',
+image:'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&q=80&w=800',
+desc:'Luxury designer basin perfect for premium interior bathrooms.',
+type:'Wash Basin',
+color:'White',
+size:'500mm',
+finish:'Gloss Ceramic',
+features:[
+'Luxury design',
+'Scratch resistant',
+'Premium finish',
+'Modern aesthetics',
+'Durable ceramic'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Designer Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Premium | Elegant
+</p>
+</div>
+
+
+<!-- 11 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Corner Wash Basin',
+image:'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&q=80&w=800',
+desc:'Compact corner basin ideal for small bathrooms and powder rooms.',
+type:'Wash Basin',
+color:'White',
+size:'400mm',
+finish:'Gloss Ceramic',
+features:[
+'Space saving corner design',
+'Easy installation',
+'Durable ceramic',
+'Compact bathrooms',
+'Smooth finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Corner Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Compact | Space Saving
+</p>
+</div>
+
+
+<!-- 12 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Luxury Wash Basin',
+image:'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&q=80&w=800',
+desc:'Premium luxury wash basin designed for modern bathroom interiors.',
+type:'Wash Basin',
+color:'White',
+size:'520mm',
+finish:'Gloss Ceramic',
+features:[
+'Luxury design',
+'Premium ceramic',
+'Scratch resistant',
+'Easy cleaning',
+'Elegant finish'
+]
+}, 'sanitary')">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Luxury Basin</h3>
+<p class="text-[0.6rem] uppercase tracking-[0.3em] text-text-muted mt-2">
+Premium | Modern
+</p>
+</div>
+
+</div>
+        </div>
+    </main>
+
+    <!-- PAGE: FAUCET -->
+    <main id="page-faucet" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+<div class="max-w-7xl mx-auto">
+
+<div class="mb-24 content-fade-up">
+<span class="section-tag">Collection 03</span>
+<h1 class="text-7xl font-serif">Designer <span class="italic text-accent">Faucets.</span></h1>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+
+<!-- FAUCET 1 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+
+name:'Basin Mixer Faucet',
+
+image:'https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&q=80&w=800',
+
+desc:'Premium basin mixer faucet crafted with advanced PVD coating technology for long-lasting shine and corrosion resistance.',
+
+type:'Basin Mixer',
+
+color:'Rose Gold',
+
+size:'Standard',
+
+finish:'PVD Coating',
+
+features:[
+'Scratch resistant finish',
+'Corrosion resistant',
+'Smooth water flow control',
+'Luxury bathroom design',
+'Long life cartridge'
+]
+
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover" alt="Basin Mixer">
+</div>
+
+<h3 class="text-2xl font-serif italic">Basin Mixers</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Rose Gold | PVD Technology
+</p>
+
+</div>
+
+
+<!-- FAUCET 2 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+
+name:'Rain Shower System',
+
+image:'https://images.unsplash.com/photo-1604709177595-ee9c2580e9a3?auto=format&fit=crop&q=80&w=800',
+
+desc:'Luxury rain shower system designed for spa-like bathing with thermostatic temperature control and high pressure performance.',
+
+type:'Shower System',
+
+color:'Chrome',
+
+size:'Standard',
+
+finish:'Polished Chrome',
+
+features:[
+'Thermostatic temperature control',
+'High pressure water flow',
+'Anti corrosion body',
+'Luxury rainfall experience',
+'Durable brass construction'
+]
+
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1604709177595-ee9c2580e9a3?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover" alt="Shower">
+</div>
+
+<h3 class="text-2xl font-serif italic">Rain Shower Systems</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Thermostatic | High Pressure
+</p>
+
+</div>
+
+
+<!-- FAUCET 3 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+
+name:'Flexible Kitchen Faucet',
+
+image:'https://images.unsplash.com/photo-1595844730298-b9f0ff98ffd0?auto=format&fit=crop&q=80&w=800',
+
+desc:'Modern kitchen faucet with flexible neck design allowing easy cleaning and improved water reach for kitchen tasks.',
+
+type:'Kitchen Faucet',
+
+color:'Chrome Silver',
+
+size:'Standard',
+
+finish:'Chrome Finish',
+
+features:[
+'Flexible neck design',
+'Smooth water control',
+'Rust resistant body',
+'Easy installation',
+'Modern kitchen aesthetics'
+]
+
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1595844730298-b9f0ff98ffd0?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover" alt="Kitchen">
+</div>
+
+<h3 class="text-2xl font-serif italic">Kitchen Faucets</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Flexible | Chrome Finish
+</p>
+
+</div>
+
+</div>
+</div>
+</main>
+
+    <!-- PAGE: ADHESIVE -->
+    <main id="page-adhesive" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-24 content-fade-up">
+                <span class="section-tag">Collection 04</span>
+                <h1 class="text-7xl font-serif">Performance <span class="italic text-accent">Adhesives.</span></h1>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+               
+<!-- 1 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Tile Adhesive Type-2',
+image:'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=80&w=800',
+desc:'High performance polymer modified tile adhesive designed for fixing ceramic and vitrified tiles on walls and floors.',
+type:'Tile Adhesive',
+color:'Grey',
+size:'20kg Bag',
+finish:'Cement Based',
+features:[
+'High bond strength',
+'Water resistant',
+'Suitable for ceramic & vitrified tiles',
+'Crack resistant formula',
+'Professional construction grade'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Tile Adhesives</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Type-2 | High Flex Strength
+</p>
+</div>
+
+
+<!-- 2 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Epoxy Tile Grout',
+image:'https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?auto=format&fit=crop&q=80&w=800',
+desc:'Premium epoxy grout designed for filling tile joints with excellent stain resistance and long durability.',
+type:'Tile Grout',
+color:'Multiple Shades',
+size:'5kg Kit',
+finish:'Epoxy Resin',
+features:[
+'Stain resistant',
+'Waterproof joints',
+'Anti fungal protection',
+'Long durability',
+'Smooth finish'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Epoxy Grouts</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Stain Proof | 24 Shades
+</p>
+</div>
+
+
+<!-- 3 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Polymer Waterproofing',
+image:'https://images.unsplash.com/photo-1621905252507-b354bc2d1d6e?auto=format&fit=crop&q=80&w=800',
+desc:'Advanced waterproofing compound designed for bathrooms, terraces and wet areas.',
+type:'Waterproofing',
+color:'Grey',
+size:'15kg Pack',
+finish:'Polymer Coating',
+features:[
+'100% waterproof',
+'Crack bridging technology',
+'Suitable for wet areas',
+'Long durability',
+'Easy brush application'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1621905252507-b354bc2d1d6e?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Waterproofing Systems</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Polymers | Multi-Layer Tech
+</p>
+</div>
+
+
+<!-- 4 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Tile Leveling System',
+image:'https://images.unsplash.com/photo-1604186838309-c6715f0d3c3c?auto=format&fit=crop&q=80&w=800',
+desc:'Professional tile leveling system designed to prevent tile lippage and ensure perfectly flat tile installation.',
+type:'Tile Installation Tool',
+color:'White',
+size:'2mm Clips',
+finish:'Polymer Plastic',
+features:[
+'Prevents uneven tiles',
+'Ensures perfect alignment',
+'Reusable wedges',
+'Fast installation',
+'Professional tiling tool'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1604186838309-c6715f0d3c3c?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Tile Leveling System</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Professional | Precision
+</p>
+</div>
+
+
+<!-- 5 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Silicone Construction Sealant',
+image:'https://images.unsplash.com/photo-1604709177595-ee9c2580e9a3?auto=format&fit=crop&q=80&w=800',
+desc:'High performance silicone sealant designed for waterproof sealing in kitchens and bathrooms.',
+type:'Sealant',
+color:'White',
+size:'280ml Tube',
+finish:'Silicone Based',
+features:[
+'Waterproof seal',
+'Flexible joints',
+'Mold resistant',
+'Strong bonding',
+'Suitable indoor and outdoor'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1604709177595-ee9c2580e9a3?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Construction Sealant</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Silicone | Weather Proof
+</p>
+</div>
+
+
+<!-- 6 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Tile Joint Filler',
+image:'https://images.unsplash.com/photo-1600566752227-8f9b6e7cba3b?auto=format&fit=crop&q=80&w=800',
+desc:'Polymer modified tile joint filler for filling gaps between tiles with strong durable joints.',
+type:'Joint Filler',
+color:'White',
+size:'1kg Pack',
+finish:'Cement Based',
+features:[
+'Crack resistant joints',
+'Smooth tile finish',
+'Water resistant',
+'Easy mixing',
+'Indoor tile application'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1600566752227-8f9b6e7cba3b?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Joint Fillers</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Flexible | Durable
+</p>
+</div>
+
+
+<!-- 7 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Tile Surface Cleaner',
+image:'https://images.unsplash.com/photo-1581091215367-59ab6d1d1a2b?auto=format&fit=crop&q=80&w=800',
+desc:'Professional tile cleaner designed to remove stains and construction residue.',
+type:'Tile Cleaner',
+color:'Transparent',
+size:'500ml Bottle',
+finish:'Liquid Formula',
+features:[
+'Removes cement stains',
+'Safe for tiles',
+'Quick cleaning action',
+'Shiny finish',
+'Bathroom & kitchen use'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1581091215367-59ab6d1d1a2b?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Tile Cleaner</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Acid Free | Professional
+</p>
+</div>
+
+
+<!-- 8 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Tile Bonding Primer',
+image:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800',
+desc:'Surface primer designed to improve bonding between tile adhesive and floor substrate.',
+type:'Surface Primer',
+color:'White',
+size:'1L Can',
+finish:'Liquid Bonding Agent',
+features:[
+'Improves adhesion',
+'Reduces tile failure',
+'Quick drying',
+'Professional grade',
+'Wall & floor application'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Primer Coat</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Bonding | Surface Prep
+</p>
+</div>
+
+
+<!-- 9 -->
+<div class="group content-fade-up cursor-pointer"
+onclick="openProduct({
+name:'Crack Repair Compound',
+image:'https://images.unsplash.com/photo-1581093458791-9d2a6b6d4c60?auto=format&fit=crop&q=80&w=800',
+desc:'Polymer modified compound designed for repairing cracks in walls and floors.',
+type:'Crack Filler',
+color:'Grey',
+size:'1kg Pack',
+finish:'Polymer Cement',
+features:[
+'Fills wall cracks',
+'Prevents water seepage',
+'Strong bonding repair',
+'Durable finish',
+'Easy application'
+]
+})">
+
+<div class="reveal-container aspect-square mb-6">
+<img src="https://images.unsplash.com/photo-1581093458791-9d2a6b6d4c60?auto=format&fit=crop&q=80&w=800"
+class="reveal-img w-full h-full object-cover">
+</div>
+
+<h3 class="text-2xl font-serif italic">Crack Repair Compound</h3>
+<p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] mt-2">
+Polymer | High Strength
+</p>
+</div>
+
+</div>
+    </main>
+            <!-- PAGE: PRODUCT DETAIL -->
+<main id="page-product-detail" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+
+<div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-start">
+
+<!-- PRODUCT IMAGE -->
+<div class="reveal-container">
+<img id="detail-image" class="w-full h-[500px] object-cover">
+</div>
+
+<!-- PRODUCT INFO -->
+<div>
+<!-- BACK BUTTON -->
+<button onclick="goBack()" 
+class="mb-8 flex items-center gap-2 text-sm uppercase tracking-widest text-accent hover:opacity-70 transition">
+
+← Back
+
+</button>
+<span class="section-tag">Product Details</span>
+
+<h1 id="detail-name" class="text-6xl font-serif italic mb-6"></h1>
+
+<p id="detail-desc" class="text-text-muted text-sm leading-loose mb-10"></p>
+
+<div class="grid grid-cols-2 gap-10 text-sm">
+
+<div>
+<p class="uppercase text-[0.6rem] tracking-widest text-accent">Type</p>
+<p id="detail-type"></p>
+</div>
+
+<div>
+<p class="uppercase text-[0.6rem] tracking-widest text-accent">Color</p>
+<p id="detail-color"></p>
+</div>
+
+<div>
+<p class="uppercase text-[0.6rem] tracking-widest text-accent">Size</p>
+<p id="detail-size"></p>
+</div>
+
+<div>
+<p class="uppercase text-[0.6rem] tracking-widest text-accent">Finish</p>
+<p id="detail-finish"></p>
+</div>
+
+</div>
+
+<div class="mt-12">
+
+<p class="uppercase text-[0.6rem] tracking-widest text-accent mb-4">
+Features
+</p>
+
+<ul id="detail-features" class="list-disc ml-6 text-text-muted text-sm space-y-2"></ul>
+
+</div>
+
+<div class="mt-12">
+
+<button onclick="navigateTo('contact')" class="btn-luxury">
+Request Quote
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</main>
+
+    <!-- PAGE: CONTACT -->
+    <main id="page-contact" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-32 items-center">
+            <div class="content-fade-up">
+                <span class="section-tag">Consultation</span>
+                <h1 class="text-7xl font-serif mb-12">Connect for <br> <span class="italic text-accent">Projects.</span></h1>
+                <p class="text-text-muted leading-loose mb-16 font-light">Whether specifying for a boutique residential villa or a multi-unit commercial project, our architectural support team is here to assist with samples.</p>
+                
+                <div class="space-y-12">
+                    <div class="flex items-center gap-8">
+                        <div class="w-12 h-[1px] bg-accent"></div>
+                        <div>
+                            <p class="text-[0.6rem] font-bold uppercase tracking-widest text-accent mb-2">Email</p>
+                            <p class="text-lg">export@bhimanitrade.com</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-8">
+                        <div class="w-12 h-[1px] bg-accent"></div>
+                        <div>
+                            <p class="text-[0.6rem] font-bold uppercase tracking-widest text-accent mb-2">Global HQ</p>
+                            <p class="text-lg">Morbi, Gujarat, India 363641</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-bg-off p-8 md:p-16 shadow-sm border border-gray-100 content-fade-up">
+                <form class="space-y-10" onsubmit="event.preventDefault(); showSuccess();">
+                    <div class="space-y-2">
+                        <label class="text-[0.5rem] font-bold uppercase tracking-widest">Full Name</label>
+                        <input type="text" required placeholder="John Doe" class="w-full bg-transparent border-b border-gray-300 py-4 focus:border-accent outline-none transition-all font-serif italic text-xl">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[0.5rem] font-bold uppercase tracking-widest">Organization</label>
+                        <input type="text" placeholder="Architect / Developer" class="w-full bg-transparent border-b border-gray-300 py-4 focus:border-accent outline-none transition-all font-serif italic text-xl">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[0.5rem] font-bold uppercase tracking-widest">Message</label>
+                        <textarea rows="3" required placeholder="Describe your project..." class="w-full bg-transparent border-b border-gray-300 py-4 focus:border-accent outline-none transition-all font-light"></textarea>
+                    </div>
+                    <button class="btn-luxury w-full" type="submit">Request Samples</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    
+
+    <!-- Success Modal Replacement -->
+    <div id="success-message" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-10 border border-accent shadow-2xl z-[200] hidden text-center">
+        <h3 class="text-3xl font-serif mb-4 italic">Thank You</h3>
+        <p class="text-sm text-text-muted mb-6">Our curators will reach out to you within 24 hours.</p>
+        <button onclick="hideSuccess()" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent cursor-pointer">Close</button>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="py-32 bg-white px-6 md:px-24 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-20">
+            <div class="max-w-xs">
+                <div class="flex items-center gap-4 mb-10">
+                    <div class="w-8 h-8 border border-black flex items-center justify-center font-serif text-lg italic">B</div>
+                    <span class="text-sm font-bold tracking-[0.3em]">BHIMANI</span>
+                </div>
+                <p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] leading-relaxed">Pioneering the evolution of porcelain surfaces through sustainable craftsmanship and Italian innovation.</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-16">
+                <div>
+                    <h5 class="text-[0.6rem] font-bold uppercase tracking-[0.4em] mb-10">Directory</h5>
+                    <ul class="text-[0.6rem] uppercase tracking-widest space-y-4 text-text-muted">
+                        <li><a href="javascript:void(0)" onclick="navigateTo('about')" class="hover:text-accent transition-all">Heritage</a></li>
+                        <li><a href="#" class="hover:text-accent transition-all">Sustainability</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('products')" class="hover:text-accent transition-all">Collections</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-[0.6rem] font-bold uppercase tracking-[0.4em] mb-10">Social</h5>
+                    <ul class="text-[0.6rem] uppercase tracking-widest space-y-4 text-text-muted">
+                        <li><a href="#" class="hover:text-accent transition-all">Instagram</a></li>
+                        <li><a href="#" class="hover:text-accent transition-all">LinkedIn</a></li>
+                        <li><a href="#" class="hover:text-accent transition-all">Pinterest</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-[0.6rem] font-bold uppercase tracking-[0.4em] mb-10">Legal</h5>
+                    <ul class="text-[0.6rem] uppercase tracking-widest space-y-4 text-text-muted">
+                        <li><a href="#" class="hover:text-accent transition-all">Terms</a></li>
+                        <li><a href="#" class="hover:text-accent transition-all">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="mt-32 pt-10 border-t border-gray-100 text-center">
+            <p class="text-[0.5rem] tracking-[0.8em] text-gray-400 uppercase">&copy; 2026 Bhimani Trade. Architectural Surfaces for Modern Living.</p>
+        </div>
+
+
+
+
+
+    </footer>
+
+    <script>
+        // Custom Cursor Logic
+        const dot = document.querySelector('.cursor-dot');
+        const outline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(dot, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(outline, { x: e.clientX, y: e.clientY, duration: 0.3 });
+        });
+
+        // Navigation System
+        function navigateTo(pageId) {
+            const current = document.querySelector('.page-wrapper.active');
+            const target = document.getElementById('page-' + pageId);
+
+            if (current === target) return;
+
+            // Fade Out
+            gsap.to(current, { 
+                opacity: 0, 
+                y: -30, 
+                duration: 0.5, 
+                ease: "power2.inOut",
+                onComplete: () => {
+                    current.classList.remove('active');
+                    target.classList.add('active');
+                    window.scrollTo({ top: 0 });
+                    
+                    // Fade In
+                    gsap.fromTo(target, 
+                        { opacity: 0, y: 30 }, 
+                        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", onComplete: initAnimations }
+                    );
+                }
+            });
+
+            // Nav Link Activation
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-link'));
+           const collectionPages = ['tiles','sanitary','faucet','adhesive','product-detail'];
+
+const activeLink = document.getElementById(
+    'link-' + (collectionPages.includes(pageId) ? 'products' : pageId)
+); 
+            if(activeLink) activeLink.classList.add('active-link');
+        }
+
+        function toggleMenu() {
+            document.getElementById('mobile-menu').classList.toggle('open');
+            document.body.classList.toggle('overflow-hidden');
+        }
+
+        function showSuccess() {
+            document.getElementById('success-message').classList.remove('hidden');
+        }
+
+        function hideSuccess() {
+            document.getElementById('success-message').classList.add('hidden');
+        }
+
+        // Animation Registration
+        gsap.registerPlugin(ScrollTrigger);
+
+        function initAnimations() {
+            // Kill existing triggers to prevent stacking
+            ScrollTrigger.getAll().forEach(t => t.kill());
+
+            // Image Mask Reveal
+            gsap.utils.toArray('.reveal-container').forEach(container => {
+                gsap.fromTo(container, 
+                    { clipPath: "inset(0% 100% 0% 0%)" },
+                    { 
+                        clipPath: "inset(0% 0% 0% 0%)",
+                        duration: 1.5,
+                        ease: "power4.inOut",
+                        scrollTrigger: {
+                            trigger: container,
+                            start: "top 90%",
+                        }
+                    }
+                );
+            });
+
+            // Text Fade Up
+            gsap.utils.toArray('.content-fade-up').forEach(el => {
+                gsap.to(el, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1.2,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: el,
+                        start: "top 95%",
+                    }
+                });
+            });
+        }
+
+        // Interaction Hover Effect for Cursor
+        function setupCursorHovers() {
+            document.querySelectorAll('a, button, .group, .cursor-pointer').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    gsap.to(outline, { scale: 1.5, background: 'rgba(180, 151, 90, 0.1)', border: 'none' });
+                });
+                el.addEventListener('mouseleave', () => {
+                    gsap.to(outline, { scale: 1, background: 'none', border: '1px solid var(--accent)' });
+                });
+            });
+        }
+
+        window.addEventListener('load', () => {
+            initAnimations();
+            setupCursorHovers();
+        });
+
+        // Re-setup cursor hovers after navigation
+        const originalNavigateTo = navigateTo;
+        navigateTo = function(id) {
+            originalNavigateTo(id);
+            setTimeout(setupCursorHovers, 1000);
+        }
+        function openProduct(product){
+
+document.getElementById("detail-image").src = product.image
+
+document.getElementById("detail-name").innerText = product.name
+
+document.getElementById("detail-desc").innerText = product.desc
+
+document.getElementById("detail-type").innerText = product.type
+
+document.getElementById("detail-color").innerText = product.color
+
+document.getElementById("detail-size").innerText = product.size
+
+document.getElementById("detail-finish").innerText = product.finish
+
+
+const featureList = document.getElementById("detail-features")
+
+featureList.innerHTML = ""
+
+product.features.forEach(f => {
+
+const li = document.createElement("li")
+
+li.innerText = f
+
+featureList.appendChild(li)
+
+})
+
+
+navigateTo("product-detail")
+
+}
+function goBack(){
+navigateTo('tiles')
+}
+function goBack(){
+navigateTo('faucet')
+}
+function goBack(){
+navigateTo('adhesive')
+}
+function goBack(){
+navigateTo('sanitary')
+}
+    </script>
+</body>
+</html>

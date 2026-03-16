@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhimani Trade | Architectural Surfaces & Luxury Fixtures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,300&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1A1A1A;
+            --accent: #B4975A;
+            --bg-light: #FFFFFF;
+            --bg-off: #F9F9F7;
+            --text-muted: #666666;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        html { scroll-behavior: auto; }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.15s ease-out;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Glassmorphism Navigation */
+        .nav-blur {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .nav-link {
+            position: relative;
+            letter-spacing: 0.2em;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after, .active-link::after {
+            width: 100%;
+        }
+
+        /* Page Transitions */
+        .page-wrapper {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .page-wrapper.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Luxury Image Hover */
+        .reveal-container {
+            overflow: hidden;
+            position: relative;
+            clip-path: inset(0% 0% 0% 0%);
+        }
+        .reveal-img {
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: scale(1.1);
+        }
+        .reveal-container:hover .reveal-img {
+            transform: scale(1);
+        }
+
+        .section-tag {
+            font-size: 0.6rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        /* Mobile Menu */
+        #mobile-menu {
+            transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1);
+            transform: translateY(-100%);
+        }
+        #mobile-menu.open { transform: translateY(0); }
+
+        .btn-luxury {
+            display: inline-block;
+            padding: 1.25rem 2.5rem;
+            border: 1px solid var(--primary);
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s ease;
+            background: transparent;
+            z-index: 1;
+            cursor: pointer;
+        }
+        .btn-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -101%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+        .btn-luxury:hover { color: white; }
+        .btn-luxury:hover::before { left: 0; }
+
+        /* Smooth reveal for content */
+        .content-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Dropdown */
+        .dropdown-trigger { position: relative; }
+        .dropdown-menu {
+            position: absolute;
+            top: 120%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: white;
+            padding: 20px 0;
+            width: 220px;
+            border: 1px solid #eee;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            opacity: 0;
+            visibility: hidden;
+            transition: all .35s ease;
+        }
+        .dropdown-trigger:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+        .dropdown-item {
+            display: block;
+            padding: 12px 25px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: #111;
+            transition: all .25s ease;
+            text-transform: uppercase;
+        }
+        .dropdown-item:hover {
+            background: #fcfcfc;
+            color: var(--accent);
+            padding-left: 30px;
+        }
+
+        /* Sticky Narrative Section */
+        .sticky-narrative {
+            display: flex;
+            flex-direction: row;
+        }
+        .narrative-content {
+            width: 50%;
+        }
+        .narrative-visual {
+            width: 50%;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow: hidden;
+        }
+        @media (max-width: 768px) {
+            .sticky-narrative { flex-direction: column; }
+            .narrative-content, .narrative-visual { width: 100%; }
+            .narrative-visual { height: 60vh; position: relative; }
+        }
+
+        /* Horizontal Scroll simulated container */
+        .horizontal-lab {
+            display: flex;
+            gap: 40px;
+            padding: 0 10vw;
+        }
+        .lab-card {
+            min-width: 400px;
+            height: 550px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-[100] px-6 md:px-16 py-6 flex justify-between items-center nav-blur">
+        <div class="flex items-center gap-4 cursor-pointer" onclick="navigateTo('home')">
+            <div class="w-10 h-10 border border-black flex items-center justify-center font-serif text-xl italic">B</div>
+            <div class="flex flex-col">
+                <span class="text-sm font-bold tracking-[0.3em] leading-none">BHIMANI</span>
+                <span class="text-[0.6rem] tracking-[0.5em] text-accent font-light">TRADE</span>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center space-x-12">
+            <a href="javascript:void(0)" onclick="navigateTo('home')" class="nav-link active-link" id="link-home">HOME</a>
+            <a href="javascript:void(0)" onclick="navigateTo('about')" class="nav-link" id="link-about">ABOUT US</a>
+
+            <div class="dropdown-trigger">
+                <a href="javascript:void(0)" class="nav-link" id="link-products">COLLECTIONS</a>
+                <div class="dropdown-menu">
+                    <a href="javascript:void(0)" onclick="navigateTo('tiles')" class="dropdown-item">Architectural Tiles</a>
+                    <a href="javascript:void(0)" onclick="navigateTo('sanitary')" class="dropdown-item">Sanitaryware</a>
+                    <a href="javascript:void(0)" onclick="navigateTo('faucet')" class="dropdown-item">Luxury Faucets</a>
+                    <a href="javascript:void(0)" onclick="navigateTo('adhesive')" class="dropdown-item">Performance Adhesive</a>
+                </div>
+            </div>
+
+            <a href="javascript:void(0)" onclick="navigateTo('contact')" class="nav-link" id="link-contact">INQUIRY</a>
+        </div>
+
+        <button class="md:hidden flex flex-col gap-1.5 z-[101]" onclick="toggleMenu()">
+            <div class="w-6 h-[1px] bg-black transition-all" id="burger-1"></div>
+            <div class="w-4 h-[1px] bg-black self-end transition-all" id="burger-2"></div>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-[90] flex flex-col items-center justify-center space-y-8">
+        <a href="javascript:void(0)" onclick="navigateTo('home'); toggleMenu()" class="text-3xl font-serif italic">Home</a>
+        <a href="javascript:void(0)" onclick="navigateTo('about'); toggleMenu()" class="text-3xl font-serif italic">Our Heritage</a>
+        <div class="h-[1px] w-12 bg-accent opacity-30"></div>
+        <a href="javascript:void(0)" onclick="navigateTo('tiles'); toggleMenu()" class="text-xl uppercase tracking-widest text-text-muted">Tiles</a>
+        <a href="javascript:void(0)" onclick="navigateTo('sanitary'); toggleMenu()" class="text-xl uppercase tracking-widest text-text-muted">Sanitaryware</a>
+        <a href="javascript:void(0)" onclick="navigateTo('faucet'); toggleMenu()" class="text-xl uppercase tracking-widest text-text-muted">Faucets</a>
+        <a href="javascript:void(0)" onclick="navigateTo('contact'); toggleMenu()" class="text-3xl font-serif italic text-accent mt-6">Get in Touch</a>
+    </div>
+
+    <!-- PAGE: HOME -->
+    <main id="page-home" class="page-wrapper active pt-20">
+        <!-- Hero Section -->
+        <section class="min-h-screen relative flex items-center px-6 md:px-24">
+            <div class="grid md:grid-cols-2 w-full items-center gap-12 py-20">
+                <div class="z-10 content-fade-up">
+                    <span class="section-tag">Surfaces of Distinction</span>
+                    <h1 class="text-6xl md:text-[110px] leading-[0.9] font-light mb-10 italic">Timeless <br><span class="font-bold not-italic">Refinement.</span></h1>
+                    <p class="max-w-md text-sm text-text-muted leading-loose mb-12">Curating high-performance architectural porcelain slabs and bespoke bathroom fixtures that redefine the boundaries of modern living spaces.</p>
+                    <div class="flex flex-wrap gap-8 items-center">
+                        <button onclick="navigateTo('tiles')" class="btn-luxury">Explore Collection</button>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-[1px] bg-accent"></div>
+                            <span class="text-[0.6rem] tracking-widest uppercase">Morbi | Established 2004</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative hidden md:block">
+                    <div class="reveal-container h-[75vh] w-full">
+                        <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80&w=1200" class="reveal-img w-full h-full object-cover grayscale" alt="Luxury Interior">
+                    </div>
+                    <div class="absolute -bottom-10 -left-10 bg-white p-10 shadow-2xl border border-gray-100 hidden lg:block">
+                        <p class="font-serif italic text-2xl">"The skin of architecture."</p>
+                        <p class="text-[0.5rem] tracking-widest uppercase mt-2 text-accent">Signature Series 2026</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Highlight Grid -->
+        <section class="py-32 bg-bg-off px-6 md:px-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-24 gap-8">
+                    <div class="content-fade-up">
+                        <span class="section-tag">Featured Series</span>
+                        <h2 class="text-5xl md:text-7xl">Material <br> Poetics.</h2>
+                    </div>
+                    <p class="max-w-xs text-xs text-text-muted uppercase tracking-widest leading-relaxed content-fade-up">A meticulous exploration of texture and light, captured in large-format porcelain and sculptural ceramics.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-12">
+                    <div class="group cursor-pointer content-fade-up" onclick="navigateTo('tiles')">
+                        <div class="reveal-container aspect-[4/5] mb-8">
+                            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover" alt="Marble Slab">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">Calacatta Crema</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">1200x2400mm | Polished Porcelain</p>
+                    </div>
+                    <div class="group cursor-pointer md:mt-24 content-fade-up" onclick="navigateTo('sanitary')">
+                        <div class="reveal-container aspect-[4/5] mb-8">
+                            <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover" alt="Sanitaryware">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">Zenith Monoblock</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">Matte White | Sculptural Ceramic</p>
+                    </div>
+                    <div class="group cursor-pointer content-fade-up" onclick="navigateTo('faucet')">
+                        <div class="reveal-container aspect-[4/5] mb-8">
+                            <img src="https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&q=80&w=800" class="reveal-img w-full h-full object-cover" alt="Faucet">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">Aura Rose PVD</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">Basin Mixer | Anti-Corrosive</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGE: ABOUT US -->
+    <main id="page-about" class="page-wrapper pt-32">
+        <!-- Hero Section -->
+        <section class="px-6 md:px-24 mb-40">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-24 items-center">
+                    <div class="content-fade-up">
+                        <span class="section-tag">The Narrative</span>
+                        <h1 class="text-6xl md:text-8xl font-serif mb-12">Sculpting <br> <span class="italic text-accent">Time.</span></h1>
+                        <p class="text-lg leading-relaxed text-text-muted font-light mb-8">Bhimani Trade is not merely a trading house; it is an architectural catalyst. Since 2004, we have bridged the gap between raw mineral extraction and the high-design demands of the global elite.</p>
+                        <p class="text-sm leading-loose text-text-muted mb-12">From our roots in Morbi to specification centers in Milan and Dubai, we curated a portfolio that defies the transience of trends.</p>
+                    </div>
+                    <div class="reveal-container h-[70vh] content-fade-up">
+                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200" class="reveal-img w-full h-full object-cover shadow-2xl" alt="Office space">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: SECTION 1 - PROVENANCE OF EARTH (Sticky Scroll) -->
+        <section class="sticky-narrative bg-bg-off">
+            <div class="narrative-content px-6 md:px-24 py-40 space-y-[40vh]">
+                <div class="step-content opacity-100" data-index="0">
+                    <span class="section-tag text-accent">01. Extraction</span>
+                    <h2 class="text-5xl font-serif italic mb-10">The Kaolin Selection</h2>
+                    <p class="text-text-muted text-sm leading-loose max-w-sm">Every Bhimani surface begins with the meticulous selection of pure kaolin clays and quartz minerals. Sourced from deep-earth deposits, these minerals are analyzed for chemical purity before they ever reach the press.</p>
+                </div>
+                <div class="step-content" data-index="1">
+                    <span class="section-tag text-accent">02. Compression</span>
+                    <h2 class="text-5xl font-serif italic mb-10">Atomic Density</h2>
+                    <p class="text-text-muted text-sm leading-loose max-w-sm">Our 36,000-ton Italian Continua+ presses apply pressure that rivals the weight of a mountain. This eliminates internal tension, creating slabs that are perfectly flat and internally homogenous.</p>
+                </div>
+                <div class="step-content" data-index="2">
+                    <span class="section-tag text-accent">03. Vitrification</span>
+                    <h2 class="text-5xl font-serif italic mb-10">1250°C Alchemy</h2>
+                    <p class="text-text-muted text-sm leading-loose max-w-sm">In kilns stretching nearly 200 meters, our porcelain undergoes a slow-fire vitrification. This process fuses the minerals into a non-porous glass-like structure, ensuring zero water absorption.</p>
+                </div>
+                <div class="step-content pb-40" data-index="3">
+                    <span class="section-tag text-accent">04. Specification</span>
+                    <h2 class="text-5xl font-serif italic mb-10">The Final Surface</h2>
+                    <p class="text-text-muted text-sm leading-loose max-w-sm">Diamond-brush finishing and laser-guided QC ensure that the slab arriving at your project is an exact replica of the architect's vision.</p>
+                </div>
+            </div>
+            <div class="narrative-visual">
+                <div class="absolute inset-0 transition-opacity duration-700" id="visual-0">
+                    <img src="https://images.unsplash.com/photo-1518005020411-38b83d93c811?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover brightness-50 grayscale" alt="Clays">
+                </div>
+                <div class="absolute inset-0 opacity-0 transition-opacity duration-700" id="visual-1">
+                    <img src="https://images.unsplash.com/photo-1581093458791-9d2a6b6d4c60?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover brightness-50 grayscale" alt="Press">
+                </div>
+                <div class="absolute inset-0 opacity-0 transition-opacity duration-700" id="visual-2">
+                    <img src="https://images.unsplash.com/photo-1590486803833-ffc450f48b8c?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover brightness-50 grayscale" alt="Kiln">
+                </div>
+                <div class="absolute inset-0 opacity-0 transition-opacity duration-700" id="visual-3">
+                    <img src="https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover brightness-50" alt="Finished">
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: SECTION 2 - THE DESIGN LAB (Horizontal Interactive) -->
+        <section class="py-40 bg-white overflow-hidden">
+            <div class="px-6 md:px-24 mb-20 flex justify-between items-end">
+                <div class="content-fade-up">
+                    <span class="section-tag">Collaboration</span>
+                    <h2 class="text-5xl md:text-7xl font-serif italic">The Italian <br> <span class="not-italic text-accent">Atelier.</span></h2>
+                </div>
+                <p class="max-w-xs text-xs text-text-muted uppercase tracking-widest hidden md:block">Where Indian manufacturing power meets Mediterranean design artistry.</p>
+            </div>
+            
+            <div class="horizontal-lab" id="lab-scroll">
+                <div class="lab-card group">
+                    <div class="reveal-container h-full w-full">
+                        <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Design Lab">
+                        <div class="absolute bottom-10 left-10 text-white z-10">
+                            <span class="text-[0.6rem] tracking-widest uppercase mb-4 block">Stage 01</span>
+                            <h4 class="text-3xl font-serif italic">Vein Scanning</h4>
+                        </div>
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-all"></div>
+                    </div>
+                </div>
+                <div class="lab-card group">
+                    <div class="reveal-container h-full w-full">
+                        <img src="https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Lab Texture">
+                        <div class="absolute bottom-10 left-10 text-white z-10">
+                            <span class="text-[0.6rem] tracking-widest uppercase mb-4 block">Stage 02</span>
+                            <h4 class="text-3xl font-serif italic">Haptic Mastering</h4>
+                        </div>
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-all"></div>
+                    </div>
+                </div>
+                <div class="lab-card group">
+                    <div class="reveal-container h-full w-full">
+                        <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Lab Lab">
+                        <div class="absolute bottom-10 left-10 text-white z-10">
+                            <span class="text-[0.6rem] tracking-widest uppercase mb-4 block">Stage 03</span>
+                            <h4 class="text-3xl font-serif italic">Spectral Analysis</h4>
+                        </div>
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-all"></div>
+                    </div>
+                </div>
+                <div class="lab-card group">
+                    <div class="reveal-container h-full w-full">
+                        <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0" alt="Lab Display">
+                        <div class="absolute bottom-10 left-10 text-white z-10">
+                            <span class="text-[0.6rem] tracking-widest uppercase mb-4 block">Stage 04</span>
+                            <h4 class="text-3xl font-serif italic">Digital Twin</h4>
+                        </div>
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-all"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Values Section (Refined) -->
+        <section class="bg-primary text-white py-40 px-6 md:px-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-20 items-center">
+                    <div class="content-fade-up">
+                        <h2 class="text-6xl font-serif mb-12">The Bhimani <br> <span class="italic text-accent">Standard.</span></h2>
+                        <p class="text-gray-400 text-sm leading-loose max-w-md">We don't just sell surfaces; we sell performance peace-of-mind. Our standards are calibrated to the highest international benchmarks (ISO 13006).</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-12">
+                        <div class="border-l border-white/10 pl-8 content-fade-up">
+                            <h4 class="text-xl font-bold tracking-widest uppercase mb-4">Circular Lifecycle</h4>
+                            <p class="text-gray-500 text-xs">Our manufacturing processes recycle 100% of water used, reducing our environmental footprint to nearly zero.</p>
+                        </div>
+                        <div class="border-l border-white/10 pl-8 content-fade-up">
+                            <h4 class="text-xl font-bold tracking-widest uppercase mb-4">Zero-Lippage Guarantee</h4>
+                            <p class="text-gray-500 text-xs">Every slab is calibrated for edge-to-edge flatness, allowing for hairline joints as thin as 1.5mm.</p>
+                        </div>
+                        <div class="border-l border-white/10 pl-8 content-fade-up">
+                            <h4 class="text-xl font-bold tracking-widest uppercase mb-4">PVD Integrity</h4>
+                            <p class="text-gray-500 text-xs">Our faucet PVD coatings are molecularly bonded, ensuring the color never chips or fades over a lifetime.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGE: TILES -->
+    <main id="page-tiles" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-24 content-fade-up">
+                <span class="section-tag">Catalog 2026</span>
+                <h1 class="text-7xl font-serif">Architectural <span class="italic text-accent">Tiles.</span></h1>
+            </div>
+            <div id="tiles-container" class="grid grid-cols-1 md:grid-cols-3 gap-16"></div>
+        </div>
+    </main>
+
+    <!-- (Other Category Pages) -->
+    <main id="page-sanitary" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><div id="sanitary-container" class="grid grid-cols-1 md:grid-cols-3 gap-16"></div></div>
+    </main>
+    <main id="page-faucet" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><div id="faucet-container" class="grid grid-cols-1 md:grid-cols-3 gap-16"></div></div>
+    </main>
+    <main id="page-adhesive" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><div id="adhesive-container" class="grid grid-cols-1 md:grid-cols-3 gap-16"></div></div>
+    </main>
+
+    <!-- PAGE: PRODUCT DETAIL -->
+    <main id="page-product-detail" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="goBack()" class="mb-12 flex items-center gap-4 text-[0.6rem] uppercase tracking-[0.3em] text-accent">
+                <span class="w-8 h-[1px] bg-accent"></span> Back to Collection
+            </button>
+            <div class="grid md:grid-cols-2 gap-20 items-start">
+                <div class="reveal-container aspect-square md:aspect-auto md:h-[80vh] bg-bg-off">
+                    <img id="detail-image" class="w-full h-full object-cover">
+                </div>
+                <div class="content-fade-up">
+                    <span class="section-tag" id="detail-category">Product Details</span>
+                    <h1 id="detail-name" class="text-6xl md:text-8xl font-serif italic mb-8"></h1>
+                    <p id="detail-desc" class="text-text-muted text-sm leading-loose mb-12"></p>
+                    <div class="grid grid-cols-2 gap-10 border-t border-gray-100 pt-10">
+                        <div><p class="text-accent text-[0.5rem] uppercase mb-2">Specifications</p><p id="detail-size" class="text-sm"></p></div>
+                        <div><p class="text-accent text-[0.5rem] uppercase mb-2">Surface Finish</p><p id="detail-finish" class="text-sm"></p></div>
+                    </div>
+                    <div class="mt-16"><p class="text-accent text-[0.5rem] uppercase mb-6">Key Features</p><ul id="detail-features" class="space-y-4"></ul></div>
+                    <div class="mt-20"><button onclick="navigateTo('contact')" class="btn-luxury">Request Inquiry</button></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PAGE: CONTACT -->
+    <main id="page-contact" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-32 items-center">
+            <div class="content-fade-up">
+                <span class="section-tag">Consultation</span>
+                <h1 class="text-7xl font-serif mb-12">Connect for <br> <span class="italic text-accent">Projects.</span></h1>
+            </div>
+            <div class="bg-bg-off p-8 md:p-16 border border-gray-100 content-fade-up">
+                <form id="contact-form" class="space-y-10" onsubmit="handleContactSubmit(event)">
+                    <div class="space-y-2"><label class="text-[0.5rem] uppercase">Full Name</label><input type="text" required class="w-full bg-transparent border-b border-gray-300 py-4 outline-none font-serif italic text-xl"></div>
+                    <div class="space-y-2"><label class="text-[0.5rem] uppercase">Message</label><textarea rows="3" required class="w-full bg-transparent border-b border-gray-300 py-4 outline-none font-light"></textarea></div>
+                    <button class="btn-luxury w-full" type="submit">Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="py-32 bg-white px-6 md:px-24 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-20">
+            <div class="max-w-xs">
+                <div class="flex items-center gap-4 mb-10"><div class="w-8 h-8 border border-black flex items-center justify-center font-serif text-lg italic">B</div><span class="text-sm font-bold tracking-[0.3em]">BHIMANI</span></div>
+                <p class="text-[0.6rem] text-text-muted uppercase tracking-[0.3em] leading-relaxed">Pioneering architectural surfaces through sustainable craftsmanship.</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-16">
+                <div><h5 class="text-[0.6rem] font-bold uppercase mb-10">Directory</h5><ul class="text-[0.6rem] uppercase space-y-4 text-text-muted"><li><a href="javascript:void(0)" onclick="navigateTo('about')">Heritage</a></li></ul></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Overlay -->
+    <div id="success-overlay" class="fixed inset-0 bg-white/90 backdrop-blur-md z-[200] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-700">
+        <div class="text-center p-12 max-w-lg">
+            <span class="section-tag">Success</span>
+            <h2 class="text-5xl font-serif italic mb-6">Inquiry Received</h2>
+            <button onclick="closeSuccess()" class="btn-luxury">Close Window</button>
+        </div>
+    </div>
+
+    <script>
+        const PRODUCTS = {
+            tiles: [
+                { id: 't1', name: 'Statuario Gold', category: 'Architectural Tiles', image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80&w=1200', desc: 'Inspired by the finest Italian marble, this porcelain slab features bold grey and gold veining on a pristine white background.', size: '1200x2400mm', finish: 'Polished / Silk', features: ['9H Hardness', 'Stain Proof Surface', 'Book-match Continuous Veins'] },
+                { id: 't2', name: 'Urban Anthracite', category: 'Architectural Tiles', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=1200', desc: 'A sophisticated industrial concrete finish designed for modern high-traffic commercial environments.', size: '800x1600mm', finish: 'Matte R10', features: ['Heavy Traffic Resistance', 'Low Light Reflectivity', 'Eco-Sustain Mineral Composition'] }
+            ],
+            sanitary: [
+                { id: 's1', name: 'Modus Wall-Hung', category: 'Sanitaryware', image: 'https://images.unsplash.com/photo-1604709177953-3a6c1c8f0c65?auto=format&fit=crop&q=80&w=1200', desc: 'Minimalist wall-hung WC featuring rimless flushing technology.', size: '520x360x340mm', finish: 'Matte Alabaster', features: ['Rimless Hygiene Tech', '3/4.5L Water Efficient Flush'] }
+            ],
+            faucet: [
+                { id: 'f1', name: 'Aura Basin Mixer', category: 'Luxury Faucets', image: 'https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&q=80&w=1200', desc: 'Designer basin mixer with PVD finish.', size: 'Standard Basin Height', finish: 'Rose Gold PVD', features: ['Precision Flow Control', 'Anti-Corrosive Brass Body'] }
+            ],
+            adhesive: [
+                { id: 'a1', name: 'Ultra-Flex Gold', category: 'Performance Adhesive', image: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=80&w=1200', desc: 'High-performance C2TE S1 polymer modified adhesive.', size: '20kg Bag', finish: 'Cementitious Grey', features: ['High Deformability (S1)', 'Zero Vertical Slip'] }
+            ]
+        };
+
+        let previousPage = 'home';
+        gsap.registerPlugin(ScrollTrigger);
+
+        const dot = document.querySelector('.cursor-dot');
+        const outline = document.querySelector('.cursor-outline');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(dot, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(outline, { x: e.clientX, y: e.clientY, duration: 0.3 });
+        });
+
+        function populateCatalog() {
+            Object.keys(PRODUCTS).forEach(key => {
+                const container = document.getElementById(`${key}-container`);
+                if (!container) return;
+                container.innerHTML = PRODUCTS[key].map(prod => `
+                    <div class="group cursor-pointer content-fade-up" onclick="openProductDetail('${key}', '${prod.id}')">
+                        <div class="reveal-container aspect-[3/4] mb-8">
+                            <img src="${prod.image}" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" alt="${prod.name}">
+                        </div>
+                        <h4 class="text-2xl font-serif italic">${prod.name}</h4>
+                        <p class="text-[0.6rem] uppercase tracking-widest mt-2 text-accent">${prod.size} | ${prod.finish}</p>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function navigateTo(pageId) {
+            const current = document.querySelector('.page-wrapper.active');
+            const target = document.getElementById('page-' + pageId);
+            if (current === target) return;
+            previousPage = current.id.replace('page-', '');
+            gsap.to(current, { 
+                opacity: 0, y: -20, duration: 0.4, 
+                onComplete: () => {
+                    current.classList.remove('active');
+                    target.classList.add('active');
+                    window.scrollTo({ top: 0 });
+                    gsap.fromTo(target, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, onComplete: initAnimations });
+                }
+            });
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-link'));
+            const linkId = ['tiles', 'sanitary', 'faucet', 'adhesive'].includes(pageId) ? 'products' : pageId;
+            const activeLink = document.getElementById('link-' + linkId);
+            if(activeLink) activeLink.classList.add('active-link');
+        }
+
+        function openProductDetail(cat, id) {
+            const prod = PRODUCTS[cat].find(p => p.id === id);
+            document.getElementById('detail-image').src = prod.image;
+            document.getElementById('detail-name').innerText = prod.name;
+            document.getElementById('detail-category').innerText = prod.category;
+            document.getElementById('detail-desc').innerText = prod.desc;
+            document.getElementById('detail-size').innerText = prod.size;
+            document.getElementById('detail-finish').innerText = prod.finish;
+            document.getElementById('detail-features').innerHTML = prod.features.map(f => `<li class="flex items-center gap-4 text-xs text-text-muted"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span> ${f}</li>`).join('');
+            navigateTo('product-detail');
+        }
+
+        function goBack() { navigateTo(previousPage); }
+
+        function toggleMenu() {
+            document.getElementById('mobile-menu').classList.toggle('open');
+            document.body.classList.toggle('overflow-hidden');
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const overlay = document.getElementById('success-overlay');
+            overlay.classList.remove('pointer-events-none');
+            overlay.style.opacity = '1';
+        }
+
+        function closeSuccess() {
+            document.getElementById('success-overlay').style.opacity = '0';
+            document.getElementById('success-overlay').classList.add('pointer-events-none');
+            navigateTo('home');
+        }
+
+        function initAnimations() {
+            ScrollTrigger.getAll().forEach(t => t.kill());
+
+            // Sticky Scroll Trigger for About Narrative
+            if (document.getElementById('page-about').classList.contains('active')) {
+                gsap.utils.toArray('.step-content').forEach((step, i) => {
+                    ScrollTrigger.create({
+                        trigger: step,
+                        start: "top center",
+                        end: "bottom center",
+                        onEnter: () => updateNarrative(i),
+                        onEnterBack: () => updateNarrative(i)
+                    });
+                });
+
+                // Horizontal Lab Scroll
+                gsap.to("#lab-scroll", {
+                    x: () => -(document.getElementById('lab-scroll').scrollWidth - window.innerWidth + 200),
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: "#lab-scroll",
+                        start: "top 70%",
+                        end: "+=1000",
+                        scrub: 1,
+                        pin: false
+                    }
+                });
+            }
+
+            gsap.utils.toArray('.reveal-container').forEach(container => {
+                gsap.fromTo(container, { clipPath: "inset(0% 100% 0% 0%)" }, { 
+                    clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "power4.inOut",
+                    scrollTrigger: { trigger: container, start: "top 90%" }
+                });
+            });
+
+            gsap.utils.toArray('.content-fade-up').forEach(el => {
+                gsap.to(el, { opacity: 1, y: 0, duration: 1.2, scrollTrigger: { trigger: el, start: "top 95%" } });
+            });
+        }
+
+        function updateNarrative(index) {
+            gsap.utils.toArray('.step-content').forEach((el, i) => {
+                gsap.to(el, { opacity: i === index ? 1 : 0.2, duration: 0.5 });
+            });
+            gsap.utils.toArray('.narrative-visual > div').forEach((el, i) => {
+                gsap.to(el, { opacity: i === index ? 1 : 0, duration: 1, ease: "power2.inOut" });
+            });
+        }
+
+        window.onload = () => {
+            populateCatalog();
+            initAnimations();
+        };
+    </script>
+</body>
+</html>

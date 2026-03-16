@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhimani Trade | Architectural Surfaces</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,300&family=Montserrat:wght@200;300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1A1A1A;
+            --accent: #B4975A;
+            --bg-light: #FFFFFF;
+            --bg-off: #F9F9F7;
+            --text-muted: #666666;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        html { scroll-behavior: auto; }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.15s ease-out;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Glassmorphism Navigation */
+        .nav-blur {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .nav-link {
+            position: relative;
+            letter-spacing: 0.2em;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after, .active-link::after {
+            width: 100%;
+        }
+
+        /* Page Transitions */
+        .page-wrapper {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .page-wrapper.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Luxury Image Hover */
+        .reveal-container {
+            overflow: hidden;
+            position: relative;
+        }
+        .reveal-img {
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: scale(1.1);
+        }
+        .reveal-container:hover .reveal-img {
+            transform: scale(1);
+        }
+
+        .section-tag {
+            font-size: 0.6rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        /* Mobile Menu */
+        #mobile-menu {
+            transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1);
+            transform: translateY(-100%);
+        }
+        #mobile-menu.open { transform: translateY(0); }
+
+        .btn-luxury {
+            display: inline-block;
+            padding: 1.25rem 2.5rem;
+            border: 1px solid var(--primary);
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s ease;
+            background: transparent;
+            z-index: 1;
+            cursor: pointer;
+        }
+        .btn-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+        .btn-luxury:hover { color: white; }
+        .btn-luxury:hover::before { left: 0; }
+
+        .content-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+        }
+
+        /* Product Spec Grid */
+        .spec-grid {
+            display: grid;
+            grid-template-cols: repeat(2, 1fr);
+            gap: 2rem;
+            border-top: 1px solid #eee;
+            padding-top: 2rem;
+        }
+        .spec-label {
+            font-size: 0.5rem;
+            font-bold: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        .spec-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-[100] px-6 md:px-16 py-6 flex justify-between items-center nav-blur">
+        <div class="flex items-center gap-4 cursor-pointer" onclick="navigateTo('home')">
+            <div class="w-10 h-10 border border-black flex items-center justify-center font-serif text-xl italic">B</div>
+            <div class="flex flex-col">
+                <span class="text-sm font-bold tracking-[0.3em] leading-none">BHIMANI</span>
+                <span class="text-[0.6rem] tracking-[0.5em] text-accent font-light">TRADE</span>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center space-x-12">
+            <a href="javascript:void(0)" onclick="navigateTo('home')" class="nav-link active-link" id="link-home">CURATION</a>
+            <a href="javascript:void(0)" onclick="navigateTo('about')" class="nav-link" id="link-about">HERITAGE</a>
+            <a href="javascript:void(0)" onclick="navigateTo('products')" class="nav-link" id="link-products">COLLECTIONS</a>
+            <a href="javascript:void(0)" onclick="navigateTo('contact')" class="nav-link" id="link-contact">INQUIRY</a>
+        </div>
+
+        <button class="md:hidden flex flex-col gap-1.5 z-[101]" onclick="toggleMenu()">
+            <div class="w-6 h-[1px] bg-black"></div>
+            <div class="w-4 h-[1px] bg-black self-end"></div>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-[90] flex flex-col items-center justify-center space-y-10">
+        <a href="javascript:void(0)" onclick="navigateTo('home'); toggleMenu()" class="text-4xl font-serif italic">Home</a>
+        <a href="javascript:void(0)" onclick="navigateTo('about'); toggleMenu()" class="text-4xl font-serif italic">About</a>
+        <a href="javascript:void(0)" onclick="navigateTo('products'); toggleMenu()" class="text-4xl font-serif italic">Collections</a>
+        <a href="javascript:void(0)" onclick="navigateTo('contact'); toggleMenu()" class="text-4xl font-serif italic text-accent">Contact</a>
+    </div>
+
+    <!-- PAGE: HOME -->
+    <main id="page-home" class="page-wrapper active pt-20">
+        <section class="min-h-screen relative flex items-center px-6 md:px-24">
+            <div class="grid md:grid-cols-2 w-full items-center gap-12 py-20">
+                <div class="z-10 content-fade-up">
+                    <span class="section-tag">Surfaces of Distinction</span>
+                    <h1 class="text-6xl md:text-[110px] leading-[0.9] font-light mb-10 italic">Timeless <br><span class="font-bold not-italic">Refinement.</span></h1>
+                    <p class="max-w-md text-sm text-text-muted leading-loose mb-12">Curating high-performance architectural porcelain slabs that redefine the boundaries of modern living spaces.</p>
+                    <div class="flex flex-wrap gap-8 items-center">
+                        <button onclick="navigateTo('products')" class="btn-luxury">View Catalogue</button>
+                    </div>
+                </div>
+                <div class="reveal-container h-[75vh] hidden md:block">
+                    <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80&w=1200" class="reveal-img w-full h-full object-cover">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGE: PRODUCTS (COLLECTIONS OVERVIEW) -->
+    <main id="page-products" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <span class="section-tag">Explore Portfolio</span>
+            <h1 class="text-7xl font-serif mb-16">The <span class="italic text-accent">Collections.</span></h1>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="group cursor-pointer" onclick="navigateTo('tiles')">
+                    <div class="reveal-container aspect-[3/4] mb-6">
+                        <img src="https://images.unsplash.com/photo-1516533075015-a3838414c3cb?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-2xl font-serif">Tiles</h3>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('sanitary')">
+                    <div class="reveal-container aspect-[3/4] mb-6">
+                        <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-2xl font-serif">Sanitaryware</h3>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('faucet')">
+                    <div class="reveal-container aspect-[3/4] mb-6">
+                        <img src="https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-2xl font-serif">Faucets</h3>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('adhesive')">
+                    <div class="reveal-container aspect-[3/4] mb-6">
+                        <img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=80&w=600" class="reveal-img w-full h-full object-cover grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-2xl font-serif">Adhesives</h3>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CATEGORY: TILES -->
+    <main id="page-tiles" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('products')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-8 hover:text-primary transition-colors">← Back to Collections</button>
+            <h1 class="text-6xl font-serif mb-16">Premium <span class="italic text-accent">Tiles.</span></h1>
+            <div class="grid md:grid-cols-3 gap-12">
+                <!-- Tile Cards -->
+                <div class="group cursor-pointer" onclick="navigateTo('tile-marble-luxe')">
+                    <div class="reveal-container aspect-[4/5] mb-6"><img src="https://images.unsplash.com/photo-1523413555809-0fb8a4a2c71c?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Marble Luxe</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('tile-grand-porcelain')">
+                    <div class="reveal-container aspect-[4/5] mb-6"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Grand Porcelain</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('tile-external-pavers')">
+                    <div class="reveal-container aspect-[4/5] mb-6"><img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">External Pavers</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('tile-carrara-elite')">
+                    <div class="reveal-container aspect-[4/5] mb-6"><img src="https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Carrara Elite</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('tile-onyx-royale')">
+                    <div class="reveal-container aspect-[4/5] mb-6"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Onyx Royale</h4>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CATEGORY: SANITARYWARE -->
+    <main id="page-sanitary" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('products')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-8">← Back to Collections</button>
+            <h1 class="text-6xl font-serif mb-16">Ethereal <span class="italic text-accent">Sanitaryware.</span></h1>
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="group cursor-pointer" onclick="navigateTo('sanitary-zen-basin')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1620626011761-9963d7b69763?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Zen Wash Basin</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('sanitary-monolith-toilet')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Monolith Wall-Hung</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('sanitary-viva-bathtub')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1584622781564-1d9876a13d1e?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Viva Free-Standing</h4>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CATEGORY: FAUCETS -->
+    <main id="page-faucet" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('products')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-8">← Back to Collections</button>
+            <h1 class="text-6xl font-serif mb-16">Refined <span class="italic text-accent">Faucets.</span></h1>
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="group cursor-pointer" onclick="navigateTo('faucet-monarch-brass')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">Monarch Brass Mixer</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('faucet-obsidian-matte')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1620626011761-9963d7b69763?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover brightness-50"></div>
+                    <h4 class="text-xl font-serif italic">Obsidian Matte Black</h4>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CATEGORY: ADHESIVES -->
+    <main id="page-adhesive" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('products')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-8">← Back to Collections</button>
+            <h1 class="text-6xl font-serif mb-16">Technical <span class="italic text-accent">Adhesives.</span></h1>
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="group cursor-pointer" onclick="navigateTo('adhesive-megabond-gold')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">MegaBond Gold</h4>
+                </div>
+                <div class="group cursor-pointer" onclick="navigateTo('adhesive-ultra-grip')">
+                    <div class="reveal-container aspect-square mb-6"><img src="https://images.unsplash.com/photo-1541888941259-7b974a193b2d?auto=format&fit=crop&w=800" class="reveal-img w-full h-full object-cover"></div>
+                    <h4 class="text-xl font-serif italic">UltraGrip S2</h4>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ============================================
+         PRODUCT DETAIL PAGES (EXAMPLE TEMPLATES)
+         ============================================ -->
+
+    <!-- DETAIL: Marble Luxe -->
+    <main id="page-tile-marble-luxe" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('tiles')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-12 hover:text-primary transition-colors">← Back to Tiles</button>
+            <div class="grid lg:grid-cols-2 gap-20 items-start">
+                <div class="space-y-8">
+                    <div class="reveal-container aspect-[4/5]"><img src="https://images.unsplash.com/photo-1523413555809-0fb8a4a2c71c?auto=format&fit=crop&w=1200" class="reveal-img w-full h-full object-cover"></div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="reveal-container aspect-square"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=600" class="reveal-img w-full h-full object-cover"></div>
+                        <div class="reveal-container aspect-square"><img src="https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?auto=format&fit=crop&w=600" class="reveal-img w-full h-full object-cover"></div>
+                    </div>
+                </div>
+                <div class="content-fade-up">
+                    <span class="section-tag">Premium Curation</span>
+                    <h1 class="text-7xl font-serif mb-8 leading-none">Marble <br><span class="italic text-accent">Luxe.</span></h1>
+                    <p class="text-text-muted text-sm leading-loose mb-12">A masterclass in surface replication, Marble Luxe utilizes italian high-kaolin minerals to recreate the depth and soul of traditional Tuscan marble with modern durability.</p>
+                    
+                    <div class="spec-grid">
+                        <div><p class="spec-label">Color</p><p class="spec-value">Bianco Carrara</p></div>
+                        <div><p class="spec-label">Finish</p><p class="spec-value">High Gloss Mirror</p></div>
+                        <div><p class="spec-label">Sizes</p><p class="spec-value">1200 x 2400 mm</p></div>
+                        <div><p class="spec-label">Texture</p><p class="spec-value">Smooth Sculpted</p></div>
+                        <div><p class="spec-label">Application</p><p class="spec-value">Internal / Wall</p></div>
+                        <div><p class="spec-label">Hardness</p><p class="spec-value">7 Mohs</p></div>
+                    </div>
+
+                    <div class="mt-16 pt-10 border-t">
+                        <h5 class="text-[0.6rem] font-bold uppercase tracking-widest mb-6">Technical Features</h5>
+                        <ul class="text-xs space-y-3 text-text-muted italic">
+                            <li>- Acid Resistant Surface</li>
+                            <li>- Frost Proof Vitrification</li>
+                            <li>- Anti-Bacterial Glaze</li>
+                        </ul>
+                    </div>
+                    <button onclick="navigateTo('contact')" class="btn-luxury mt-16 w-full">Inquire for Spec Sheet</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- DETAIL: Grand Porcelain -->
+    <main id="page-tile-grand-porcelain" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('tiles')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-12">← Back to Tiles</button>
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <div class="reveal-container aspect-[4/5]"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200" class="reveal-img w-full h-full object-cover"></div>
+                <div>
+                    <span class="section-tag">Large Format</span>
+                    <h1 class="text-7xl font-serif mb-8 leading-none">Grand <span class="italic text-accent">Slabs.</span></h1>
+                    <div class="spec-grid">
+                        <div><p class="spec-label">Finish</p><p class="spec-value">Satin Silk</p></div>
+                        <div><p class="spec-label">Size</p><p class="spec-value">1600 x 3200 mm</p></div>
+                        <div><p class="spec-label">Thickness</p><p class="spec-value">9 mm / 12 mm</p></div>
+                    </div>
+                    <button onclick="navigateTo('contact')" class="btn-luxury mt-16">Request Samples</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- DETAIL: Zen Basin -->
+    <main id="page-sanitary-zen-basin" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <button onclick="navigateTo('sanitary')" class="text-[0.6rem] tracking-widest uppercase font-bold text-accent mb-12">← Back to Sanitaryware</button>
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <div class="reveal-container aspect-square"><img src="https://images.unsplash.com/photo-1620626011761-9963d7b69763?auto=format&fit=crop&w=1200" class="reveal-img w-full h-full object-cover"></div>
+                <div>
+                    <span class="section-tag">Sanctuary Series</span>
+                    <h1 class="text-7xl font-serif mb-8 italic">Zen <span class="not-italic font-bold">Basin.</span></h1>
+                    <div class="spec-grid">
+                        <div><p class="spec-label">Type</p><p class="spec-value">Tabletop Basin</p></div>
+                        <div><p class="spec-label">Material</p><p class="spec-value">Fine Fireclay</p></div>
+                        <div><p class="spec-label">Finish</p><p class="spec-value">Matte Bone</p></div>
+                        <div><p class="spec-label">Dimensions</p><p class="spec-value">450 x 450 x 120 mm</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- [Note: All other products follow the same logic. IDs are mapped in the JS below] -->
+    <!-- Placeholder for missing pages to ensure navigation never breaks -->
+    <main id="page-tile-external-pavers" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('tiles')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">External Pavers <span class="italic text-accent">Portfolio</span></h1><p class="mt-10">High-thickness 20mm porcelain for outdoor luxury.</p></div>
+    </main>
+    <main id="page-tile-carrara-elite" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('tiles')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">Carrara <span class="italic text-accent">Elite</span></h1></div>
+    </main>
+    <main id="page-tile-onyx-royale" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('tiles')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">Onyx <span class="italic text-accent">Royale</span></h1></div>
+    </main>
+    <main id="page-sanitary-monolith-toilet" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('sanitary')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">Monolith <span class="italic text-accent">Wall-Hung</span></h1></div>
+    </main>
+    <main id="page-sanitary-viva-bathtub" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('sanitary')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">Viva <span class="italic text-accent">Free-Standing</span></h1></div>
+    </main>
+    <main id="page-faucet-monarch-brass" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('faucet')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">Monarch <span class="italic text-accent">Brass</span></h1></div>
+    </main>
+    <main id="page-faucet-obsidian-matte" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('faucet')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">Obsidian <span class="italic text-accent">Matte Black</span></h1></div>
+    </main>
+    <main id="page-adhesive-megabond-gold" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('adhesive')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">MegaBond <span class="italic text-accent">Gold</span></h1></div>
+    </main>
+    <main id="page-adhesive-ultra-grip" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto"><button onclick="navigateTo('adhesive')" class="text-accent uppercase text-[0.6rem] mb-12">← Back</button><h1 class="text-6xl font-serif">UltraGrip <span class="italic text-accent">S2</span></h1></div>
+    </main>
+
+    <!-- [EXISTING ABOUT & CONTACT SECTIONS] -->
+    <main id="page-about" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-7xl font-serif mb-12 italic">Architectural <span class="not-italic font-bold">Heritage.</span></h1>
+            <p class="text-lg leading-relaxed text-text-muted font-light mb-8 max-w-2xl">Bhimani Trade represents three decades of sourcing the world's most exquisite surfaces for discerning architects and designers.</p>
+        </div>
+    </main>
+
+    <main id="page-contact" class="page-wrapper pt-32 px-6 md:px-24 pb-32">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-7xl font-serif mb-12">Connect for <span class="italic text-accent">Projects.</span></h1>
+            <button class="btn-luxury">Send Inquiry</button>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="py-32 bg-white px-6 md:px-24 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="text-[0.5rem] tracking-[0.8em] text-gray-400 uppercase">&copy; 2026 Bhimani Trade.</p>
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        /**
+         * UPDATED NAVIGATION SYSTEM
+         */
+        function navigateTo(pageId) {
+            const current = document.querySelector('.page-wrapper.active');
+            const target = document.getElementById('page-' + pageId);
+
+            if (!target || current === target) return;
+
+            // Fade Out Current
+            gsap.to(current, { 
+                opacity: 0, 
+                y: -20, 
+                duration: 0.4, 
+                ease: "power2.inOut",
+                onComplete: () => {
+                    current.classList.remove('active');
+                    target.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                    
+                    // Fade In Target
+                    gsap.fromTo(target, 
+                        { opacity: 0, y: 20 }, 
+                        { 
+                            opacity: 1, 
+                            y: 0, 
+                            duration: 0.6, 
+                            ease: "power2.out", 
+                            onComplete: () => {
+                                initAnimations();
+                                setupCursorHovers();
+                            }
+                        }
+                    );
+                }
+            });
+
+            // Handle Navbar Highlights
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-link'));
+            
+            let highlightId = pageId;
+            // Map product pages to their parent category in nav
+            if (pageId.includes('tile') || pageId.includes('sanitary') || pageId.includes('faucet') || pageId.includes('adhesive') || pageId === 'products') {
+                highlightId = 'products';
+            }
+            
+            const activeLink = document.getElementById('link-' + highlightId);
+            if(activeLink) activeLink.classList.add('active-link');
+        }
+
+        function initAnimations() {
+            ScrollTrigger.getAll().forEach(t => t.kill());
+
+            gsap.utils.toArray('.reveal-container').forEach(container => {
+                gsap.fromTo(container, 
+                    { clipPath: "inset(0% 100% 0% 0%)" },
+                    { 
+                        clipPath: "inset(0% 0% 0% 0%)",
+                        duration: 1.2,
+                        ease: "power4.inOut",
+                        scrollTrigger: { trigger: container, start: "top 95%" }
+                    }
+                );
+            });
+
+            gsap.utils.toArray('.content-fade-up').forEach(el => {
+                gsap.to(el, {
+                    opacity: 1, y: 0, duration: 1, ease: "power3.out",
+                    scrollTrigger: { trigger: el, start: "top 95%" }
+                });
+            });
+        }
+
+        function setupCursorHovers() {
+            const outline = document.querySelector('.cursor-outline');
+            document.querySelectorAll('a, button, .group, .cursor-pointer').forEach(el => {
+                el.addEventListener('mouseenter', () => gsap.to(outline, { scale: 1.5, background: 'rgba(180, 151, 90, 0.1)', border: 'none' }));
+                el.addEventListener('mouseleave', () => gsap.to(outline, { scale: 1, background: 'none', border: '1px solid var(--accent)' }));
+            });
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            gsap.to('.cursor-dot', { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to('.cursor-outline', { x: e.clientX, y: e.clientY, duration: 0.3 });
+        });
+
+        window.addEventListener('load', () => {
+            initAnimations();
+            setupCursorHovers();
+        });
+
+        function toggleMenu() {
+            document.getElementById('mobile-menu').classList.toggle('open');
+            document.body.classList.toggle('overflow-hidden');
+        }
+    </script>
+</body>
+</html>
